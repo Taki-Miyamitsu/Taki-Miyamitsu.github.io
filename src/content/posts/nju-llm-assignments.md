@@ -1,16 +1,16 @@
 ---
 title: "从矩阵乘到 Transformer：大语言模型课程作业"
-published: 2026-11-28
-description: "2026 秋大语言模型课程的一组 PyTorch 作业：从多头矩阵乘、RMSNorm 与并行词嵌入、带 LoRA 的 MLP / MoE、滑动窗口注意力，一路拼成带 KV Cache 的 decoder-only Transformer。"
+published: 2026-01-15
+description: "大语言模型课程（2026 年 1 月完成）的一组 PyTorch 作业：从多头矩阵乘、RMSNorm 与并行词嵌入、带 LoRA 的 MLP / MoE、滑动窗口注意力，一路拼成带 KV Cache 的 decoder-only Transformer。"
 type: project
 category: 项目复盘
 tags: [PyTorch, LLM, Transformer]
 ---
 
-这是我在 2026 秋大语言模型课程中完成的一组编程作业。作业要求在 PyTorch 中**不依赖现成模型库**，逐个实现大语言模型的核心模块，最后拼成一个完整的 decoder-only Transformer。
+这是我在大语言模型课程中完成的一组编程作业，于 2026 年 1 月完成。作业要求在 PyTorch 中**不依赖现成模型库**，逐个实现大语言模型的核心模块，最后拼成一个完整的 decoder-only Transformer。
 
 > 作业仓库为私有，这里只介绍作业内容与思路。
-> 课程实验手册：[LLM-Assignment-Doc（2026 秋）](https://gaomusiki.github.io/LLM-BLOG-2026autumn/)
+> 课程实验手册（当前学期版本）：[LLM-Assignment-Doc](https://gaomusiki.github.io/LLM-BLOG-2026autumn/)
 
 ## 作业路线
 

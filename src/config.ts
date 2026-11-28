@@ -79,11 +79,11 @@ export const homeConfig = {
 	headline: ["在计算与金融之间，", "寻找可解释的答案。"],
 	intro:
 		"南京大学计算机科学与技术系本科生，修读计算机科学与技术、金融工程双学位。关注算法、机器学习与金融建模，希望把模型转化为可靠、可复现的实现。",
-	status: "本校保研 · 直博准备中",
+	status: "推免准备中",
 	// Scrolling ticker under the navbar. Edit freely; leave `text` empty to hide an item.
 	ticker: [
-		{ label: "STATUS", text: "本校保研 · 直博准备中", accent: true },
-		{ label: "READING", text: "" },
+		{ label: "STATUS", text: "推免准备中", accent: true },
+		{ label: "READING", text: "大模型实现的等价性验证 · Emerge / TrainVerify / GraphGuard / Scalify" },
 		{ label: "BUILDING", text: "" },
 		{ label: "TEACHING", text: "《程序设计基础》2026 秋 助教" },
 		{ label: "LEARNING", text: "随机过程 · 机器学习" },
