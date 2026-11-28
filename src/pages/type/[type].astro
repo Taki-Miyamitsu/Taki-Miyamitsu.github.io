@@ -1,0 +1,17 @@
+---
+import PostPage from "../../components/PostPage.astro";
+import { ENTRY_TYPE_ORDER, ENTRY_TYPES, type EntryType } from "../../constants/entry-types";
+import MainGridLayout from "../../layouts/MainGridLayout.astro";
+import { getSortedPosts } from "../../utils/content-utils";
+
+export function getStaticPaths() {
+	return ENTRY_TYPE_ORDER.map((type) => ({ params: { type } }));
+}
+
+const type = Astro.params.type as EntryType;
+const entries = (await getSortedPosts()).filter((p) => (p.data.type ?? "article") === type);
+---
+
+<MainGridLayout title={ENTRY_TYPES[type].label}>
+    <PostPage entries={entries} active={type}></PostPage>
+</MainGridLayout>

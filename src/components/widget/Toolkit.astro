@@ -1,0 +1,16 @@
+---
+import { homeConfig } from "../../config";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+const { style } = Astro.props;
+const className = Astro.props.class;
+---
+<WidgetLayout name="技能 · Toolkit" id="toolkit" class={className} style={style}>
+    <div class="flex flex-wrap gap-2">
+        {homeConfig.toolkit.map((t) => <span class="chip">{t}</span>)}
+    </div>
+</WidgetLayout>

@@ -1,0 +1,69 @@
+---
+import { homeConfig, profileConfig } from "../config";
+import { priceWalk, riverPaths } from "../utils/curve-utils";
+import { url } from "../utils/url-utils";
+
+const rivers = riverPaths(1440, 460, 8);
+const price = priceWalk(profileConfig.name + homeConfig.romaji);
+const [endX, endY] = price.end;
+
+const today = new Date();
+const stamp = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, "0")}.${String(today.getDate()).padStart(2, "0")}`;
+
+const tickerItems = homeConfig.ticker.filter((t) => t.text);
+const sealChars = [...homeConfig.seal];
+---
+<section id="hero" class="relative w-full overflow-hidden border-b border-[var(--rule)] text-[var(--ink)] mb-8">
+    <!-- status ticker -->
+    {tickerItems.length > 0 && (
+        <div class="ticker font-mono text-xs tracking-wide text-[var(--ink-muted)] border-b border-[var(--rule)] py-2" aria-label="此刻动态">
+            <div class="ticker-track">
+                {[0, 1].map((copy) => tickerItems.map((t) => (
+                    <span aria-hidden={copy === 1 ? "true" : undefined}>
+                        <b class:list={["font-medium", t.accent ? "text-[var(--accent)]" : "text-[var(--ink)]"]}>{t.accent ? "● " : ""}{t.label}</b>
+                        <span class="ml-3">{t.text}</span>
+                    </span>
+                )))}
+            </div>
+        </div>
+    )}
+
+    <!-- flowing lines -->
+    <svg viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
+         class="absolute left-0 right-0 bottom-0 w-full h-[calc(100%_-_2.25rem)] pointer-events-none">
+        <g fill="none" stroke="var(--river)" stroke-width="1.2">
+            {rivers.map((d) => <path d={d}></path>)}
+        </g>
+        <path d={price.d} fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.85"></path>
+        <line x1={endX} y1={endY} x2="1440" y2={endY} stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 5" opacity="0.6"></line>
+        <circle class="pulse-ring" cx={endX} cy={endY} r="8" fill="none" stroke="var(--accent)" stroke-width="1.5"></circle>
+        <circle cx={endX} cy={endY} r="5" fill="var(--accent)"></circle>
+        <text x={endX - 16} y={endY - 14} text-anchor="end" font-family="JetBrains Mono Variable, monospace" font-size="12" fill="var(--accent)" letter-spacing="1">NOW · {stamp}</text>
+    </svg>
+
+    <!-- copy -->
+    <div class="relative max-w-[var(--page-width)] mx-auto px-6 md:px-8 pt-12 pb-16 md:pt-14 md:pb-20 flex flex-wrap gap-8 md:gap-12 items-start">
+        <div class="flex items-start gap-3">
+            <h1 lang="ja" class="vname font-name-ja m-0 text-[4.5rem] md:text-[6.5rem] leading-none font-black">{profileConfig.name}</h1>
+            <span aria-hidden="true"
+                  class="font-serif mt-1.5 w-11 py-1.5 flex flex-col items-center border-2 border-[var(--seal)] text-[var(--seal)] rounded text-[0.95rem] leading-tight font-black -rotate-[4deg]">
+                {sealChars.map((c) => <span>{c}</span>)}
+            </span>
+        </div>
+        <div class="flex-[1_1_26rem] max-w-[40rem] pt-2 hero-copy">
+            <p class="font-mono text-xs tracking-[0.14em] text-[var(--accent)] mb-4">{homeConfig.kicker}</p>
+            <h2 class="font-serif font-black text-[1.9rem] md:text-[2.75rem] leading-[1.3] mb-5">
+                {homeConfig.headline.map((line, i) => <>{line}{i < homeConfig.headline.length - 1 && <br />}</>)}
+            </h2>
+            <p class="text-base text-[var(--ink-muted)] max-w-[34rem] mb-7 leading-relaxed">{homeConfig.intro}</p>
+            <div class="flex flex-wrap gap-3">
+                <a href="#feed" class="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-[var(--ink)] text-[var(--page-bg)] font-medium transition hover:opacity-85 active:scale-95">
+                    阅读最新文章 <span aria-hidden="true">→</span>
+                </a>
+                <a href={homeConfig.cv || url("/about/")} class="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-[var(--rule)] bg-[var(--card-bg)] font-medium transition hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95">
+                    {homeConfig.cv ? "下载 CV" : "关于我"}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

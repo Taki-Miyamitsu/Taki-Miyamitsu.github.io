@@ -1,0 +1,36 @@
+---
+import { Icon } from "astro-icon/components";
+import { homeConfig, profileConfig } from "../../config";
+import { url } from "../../utils/url-utils";
+import ImageWrapper from "../misc/ImageWrapper.astro";
+
+const config = profileConfig;
+---
+<div class="card-base p-5 flex flex-col gap-4 text-[var(--ink)]">
+    <div class="flex items-center gap-3.5">
+        <a href={url("/about/")} aria-label="关于我"
+           class="shrink-0 w-[4.5rem] h-[4.5rem] rounded-xl border-2 border-[var(--seal)] p-[3px] transition active:scale-95 hover:rotate-[-3deg]">
+            <ImageWrapper src={config.avatar || ""} alt="北白川的头像" class="w-full h-full rounded-lg"></ImageWrapper>
+        </a>
+        <div class="min-w-0">
+            <div lang="ja" class="font-name-ja font-black text-xl leading-tight">{config.name}</div>
+            <div class="font-mono text-xs text-[var(--ink-muted)] truncate">{homeConfig.romaji} · @{homeConfig.handle}</div>
+        </div>
+    </div>
+
+    <p class="text-sm text-[var(--ink-muted)] leading-relaxed">{config.bio}</p>
+
+    <div class="flex items-center gap-2.5 px-3 py-2.5 rounded-[0.625rem] bg-[var(--accent-soft)] text-[0.8125rem]">
+        <span class="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_0_4px_var(--accent-soft)]" aria-hidden="true"></span>
+        <span>{homeConfig.status}</span>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+        {config.links.map((item) => (
+            <a rel="me" aria-label={item.name} href={item.url} target="_blank"
+               class="w-11 h-11 inline-flex items-center justify-center rounded-full border border-[var(--rule)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-90">
+                <Icon name={item.icon} class="text-[1.15rem]"></Icon>
+            </a>
+        ))}
+    </div>
+</div>

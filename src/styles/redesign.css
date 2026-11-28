@@ -1,0 +1,105 @@
+/* 北白川 redesign: paper, ink, seal and flowing lines on top of Fuwari */
+
+/* translucent tokens (kept out of variables.styl: stylus can't parse the "/" alpha syntax) */
+:root {
+	--accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+	--river: color-mix(in oklab, var(--ink) 15%, transparent);
+	--rule: color-mix(in oklab, var(--ink) 13%, transparent);
+}
+:root.dark {
+	--accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+	--river: color-mix(in oklab, var(--ink) 12%, transparent);
+	--rule: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+
+.font-name-ja {
+	font-family: "Noto Serif JP", "Noto Serif SC", "Hiragino Mincho ProN", serif;
+}
+
+/* status ticker */
+.ticker {
+	overflow: hidden;
+	white-space: nowrap;
+	mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+.ticker-track {
+	display: inline-flex;
+	gap: 3rem;
+	padding-left: 3rem;
+	animation: ticker 48s linear infinite;
+}
+.ticker:hover .ticker-track {
+	animation-play-state: paused;
+}
+@keyframes ticker {
+	to {
+		transform: translateX(-50%);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ticker-track {
+		animation: none;
+	}
+}
+
+/* soft paper halo so the flowing lines never fight the text */
+.hero-copy {
+	position: relative;
+	isolation: isolate;
+}
+.hero-copy::before {
+	content: "";
+	position: absolute;
+	inset: -0.5rem -1rem;
+	z-index: -1;
+	background: radial-gradient(closest-side, var(--page-bg) 50%, color-mix(in oklab, var(--page-bg) 0%, transparent));
+	transform: scale(1.12, 1.1);
+}
+
+/* vertical name in the hero */
+.vname {
+	writing-mode: vertical-rl;
+	letter-spacing: 0.12em;
+}
+
+/* ledger feed */
+.ledger-row:hover .ledger-title {
+	color: var(--accent);
+}
+.chip {
+	display: inline-flex;
+	align-items: center;
+	height: 1.625rem;
+	padding: 0 0.625rem;
+	border: 1px solid var(--rule);
+	border-radius: 999px;
+	font-size: 0.75rem;
+	color: var(--ink-muted);
+	transition: color 0.15s, border-color 0.15s;
+}
+a.chip:hover {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+
+/* hero price-line end point pulse */
+.pulse-ring {
+	transform-origin: center;
+	transform-box: fill-box;
+	animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+	from {
+		transform: scale(0.6);
+		opacity: 0.7;
+	}
+	to {
+		transform: scale(2.2);
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.pulse-ring {
+		animation: none;
+	}
+}

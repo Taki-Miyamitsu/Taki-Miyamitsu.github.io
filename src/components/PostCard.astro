@@ -1,0 +1,84 @@
+---
+import type { CollectionEntry } from "astro:content";
+import path from "node:path";
+import { ENTRY_TYPES } from "../constants/entry-types";
+import { sparkline } from "../utils/curve-utils";
+import { getCategoryUrl, getDir, getTagUrl } from "../utils/url-utils";
+import ImageWrapper from "./misc/ImageWrapper.astro";
+
+interface Props {
+	class?: string;
+	entry: CollectionEntry<"posts">;
+	title: string;
+	url: string;
+	published: Date;
+	updated?: Date;
+	tags: string[];
+	category: string | null;
+	image: string;
+	description: string;
+	draft: boolean;
+	style: string;
+}
+const { entry, title, url, published, tags, category, image, description, draft, style } =
+	Astro.props;
+const className = Astro.props.class;
+
+const kind = ENTRY_TYPES[entry.data.type ?? "article"];
+const hasCover = !!image;
+const spark = sparkline(entry.slug + title);
+const coverStroke = kind.color;
+
+const mm = String(published.getUTCMonth() + 1).padStart(2, "0");
+const dd = String(published.getUTCDate()).padStart(2, "0");
+
+const { remarkPluginFrontmatter } = await entry.render();
+const progress = entry.data.progress;
+---
+<article class:list={["ledger-row relative grid grid-cols-[4.5rem_minmax(0,1fr)] md:grid-cols-[5.75rem_minmax(0,1fr)_12.5rem] gap-4 md:gap-6 py-6 border-b border-[var(--rule)] text-[var(--ink)]", className]} style={style}>
+    <!-- date column -->
+    <div class="font-mono flex flex-col gap-1 text-xs text-[var(--ink-muted)]">
+        <time datetime={published.toISOString()} class="flex flex-col gap-1">
+            <span class="text-[1.375rem] leading-none font-medium text-[var(--ink)]">{mm}.{dd}</span>
+            <span>{published.getUTCFullYear()}</span>
+        </time>
+        <span style={`color: ${kind.color}`}>{kind.mark} {kind.label}</span>
+        {draft && <span class="text-[var(--seal)]">草稿</span>}
+    </div>
+
+    <!-- body -->
+    <div class="min-w-0">
+        <h3 class="m-0 mb-2">
+            <a href={url} class="ledger-title font-serif font-black text-[1.3rem] md:text-[1.4rem] leading-snug transition after:absolute after:inset-0">{title}</a>
+        </h3>
+        <p class="text-sm text-[var(--ink-muted)] mb-3 line-clamp-2">{description || remarkPluginFrontmatter.excerpt}</p>
+        <div class="relative z-10 flex flex-wrap gap-2 items-center">
+            {category && <a class="chip" href={getCategoryUrl(category)}>{category}</a>}
+            {tags.slice(0, 3).map((t) => <a class="chip font-mono" href={getTagUrl(t)}>#{t}</a>)}
+            {entry.data.repo && <a class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]" href={`https://github.com/${entry.data.repo}`}>· github.com/{entry.data.repo}</a>}
+            {typeof progress === "number" ? (
+                <span class="font-mono inline-flex items-center gap-2 text-xs text-[var(--ink-muted)]">
+                    进度
+                    <span class="w-20 h-1.5 rounded-full bg-[var(--rule)] overflow-hidden inline-block" role="img" aria-label={`阅读进度 ${progress}%`}>
+                        <span class="block h-full bg-[var(--ink)]" style={`width: ${progress}%`}></span>
+                    </span>
+                    {progress}%
+                </span>
+            ) : !entry.data.repo && (
+                <span class="font-mono text-xs text-[var(--ink-muted)]">· {remarkPluginFrontmatter.words} 字 · {remarkPluginFrontmatter.minutes} 分钟</span>
+            )}
+        </div>
+    </div>
+
+    <!-- cover: real image, or a curve generated from the title -->
+    <div class="hidden md:block h-[7.75rem] rounded-[0.625rem] overflow-hidden bg-[var(--card-bg)] border border-[var(--rule)]" aria-hidden="true">
+        {hasCover ? (
+            <ImageWrapper src={image} basePath={path.join("content/posts/", getDir(entry.id))} alt="" class="w-full h-full"></ImageWrapper>
+        ) : (
+            <svg viewBox="0 0 200 124" preserveAspectRatio="none" class="w-full h-full block">
+                <path d={spark.area} fill={coverStroke} opacity="0.1"></path>
+                <path d={spark.line} fill="none" stroke={coverStroke} stroke-width="1.6" vector-effect="non-scaling-stroke"></path>
+            </svg>
+        )}
+    </div>
+</article>
