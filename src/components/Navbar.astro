@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
-import { navBarConfig, siteConfig } from "../config";
+import { navBarConfig, profileConfig, siteConfig } from "../config";
+import ImageWrapper from "./misc/ImageWrapper.astro";
 import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
@@ -27,7 +28,9 @@ let links: NavBarLink[] = navBarConfig.links.map(
         "card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-4"]}>
         <a href={url('/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
             <div class="flex flex-row text-[var(--ink)] items-center gap-2.5">
-                <span aria-hidden="true" class="font-serif w-[2.1rem] h-[2.1rem] inline-flex items-center justify-center rounded-md bg-[var(--seal)] text-[#FBF4EE] font-black text-lg">北</span>
+                <span aria-hidden="true" class="shrink-0 w-[2.35rem] h-[2.35rem] rounded-lg border-2 border-[var(--seal)] p-[2px]">
+                    <ImageWrapper src={profileConfig.avatar || ""} alt="" class="w-full h-full rounded-[0.3rem]"></ImageWrapper>
+                </span>
                 <span class="flex flex-col leading-tight text-left">
                     <span lang="ja" class="font-name-ja font-black text-[1.05rem] tracking-[0.08em]">{siteConfig.title}</span>
                     <span class="font-mono text-[0.6875rem] font-normal text-[var(--ink-muted)]">kitashirakawa.notes</span>

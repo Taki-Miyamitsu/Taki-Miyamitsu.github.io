@@ -55,7 +55,7 @@ const progress = entry.data.progress;
         <div class="relative z-10 flex flex-wrap gap-2 items-center">
             {category && <a class="chip" href={getCategoryUrl(category)}>{category}</a>}
             {tags.slice(0, 3).map((t) => <a class="chip font-mono" href={getTagUrl(t)}>#{t}</a>)}
-            {entry.data.repo && <a class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]" href={`https://github.com/${entry.data.repo}`}>· github.com/{entry.data.repo}</a>}
+            {entry.data.repo && <a class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]" href={`https://github.com/${entry.data.repo}`} title={entry.data.repo}>· GitHub 仓库 ↗</a>}
             {typeof progress === "number" ? (
                 <span class="font-mono inline-flex items-center gap-2 text-xs text-[var(--ink-muted)]">
                     进度

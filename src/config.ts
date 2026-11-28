@@ -85,8 +85,15 @@ export const homeConfig = {
 		{ label: "STATUS", text: "本校保研 · 直博准备中", accent: true },
 		{ label: "READING", text: "" },
 		{ label: "BUILDING", text: "" },
+		{ label: "TEACHING", text: "《程序设计基础》2026 秋 助教" },
 		{ label: "LEARNING", text: "随机过程 · 机器学习" },
 		{ label: "LOC", text: "南京 · 32.06°N 118.78°E" },
+	],
+	// Sidebar "履历" card: honors and teaching, newest first
+	record: [
+		{ year: "2026", title: "ICM/MCM Meritorious Winner", note: "美国大学生数学建模竞赛", kind: "honor" },
+		{ year: "2026 秋", title: "《程序设计基础》助教", note: "设计课程大作业框架 StardewLite", kind: "teaching", href: "/posts/stardewlite-framework/" },
+		{ year: "2025", title: "APMCM 国际三等奖", note: "亚太地区大学生数学建模竞赛", kind: "honor" },
 	],
 	toolkit: ["C / C++", "Python", "PyTorch", "金融建模", "概率统计", "机器学习", "Codex"],
 	cv: "", // e.g. "/cv.pdf" after putting the file in /public
