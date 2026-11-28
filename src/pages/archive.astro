@@ -9,6 +9,11 @@ const sortedPostsList = await getSortedPostsList();
 ---
 
 <MainGridLayout title={i18n(I18nKey.archive)}>
-    <ArchivePanel sortedPosts={sortedPostsList} client:only="svelte"></ArchivePanel>
+    <section class="rl-card rl-card--solid rl-ticks px-5 md:px-8 py-6" aria-labelledby="archive-head">
+        <h1 id="archive-head" class="flex items-baseline justify-between gap-3 pb-3 mb-2 border-b border-[var(--rule)]">
+            <span class="text-xl font-bold text-[var(--ink)]">归档</span>
+            <span class="rl-code">ARCHIVE // {String(sortedPostsList.length).padStart(2, "0")} ENTRIES</span>
+        </h1>
+        <ArchivePanel sortedPosts={sortedPostsList} client:only="svelte"></ArchivePanel>
+    </section>
 </MainGridLayout>
-

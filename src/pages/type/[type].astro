@@ -13,5 +13,5 @@ const entries = (await getSortedPosts()).filter((p) => (p.data.type ?? "article"
 ---
 
 <MainGridLayout title={ENTRY_TYPES[type].label}>
-    <PostPage entries={entries} active={type}></PostPage>
+    <PostPage entries={entries} active={type} mode="links" headingCode="LEDGER"></PostPage>
 </MainGridLayout>

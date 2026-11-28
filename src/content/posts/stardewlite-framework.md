@@ -6,6 +6,9 @@ type: project
 category: 项目复盘
 tags: [C++, 教学, 助教]
 repo: NJU-Basic-Programming-2026-Autumn/Basic_Programming_Big_Homework_Example_Framework
+featured: true
+code: "PRJ-01"
+venue: "C++11 · 教学框架"
 ---
 
 本学期我担任南京大学《程序设计基础》（2026 秋）课程助教，为课程大作业设计了一套可选的示例框架：**StardewLite 星露小谷**，一个在终端里运行的农场模拟游戏。

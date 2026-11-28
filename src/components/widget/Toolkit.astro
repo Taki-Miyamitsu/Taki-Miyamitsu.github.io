@@ -9,8 +9,15 @@ interface Props {
 const { style } = Astro.props;
 const className = Astro.props.class;
 ---
-<WidgetLayout name="技能 · Toolkit" id="toolkit" class={className} style={style}>
-    <div class="flex flex-wrap gap-2">
-        {homeConfig.toolkit.map((t) => <span class="chip">{t}</span>)}
-    </div>
+<WidgetLayout name="技能矩阵" code="IDX-01 // TOOLKIT" id="toolkit" class={className} style={style}>
+    <dl class="flex flex-col gap-3">
+        {homeConfig.toolkit.map((g) => (
+            <div>
+                <dt class="rl-code mb-1.5">{g.group}</dt>
+                <dd class="flex flex-wrap gap-1.5">
+                    {g.items.map((t) => <span class="chip">{t}</span>)}
+                </dd>
+            </div>
+        ))}
+    </dl>
 </WidgetLayout>

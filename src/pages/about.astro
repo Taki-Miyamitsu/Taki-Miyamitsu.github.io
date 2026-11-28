@@ -1,25 +1,46 @@
 ---
-
 import { getEntry, render } from "astro:content";
 import Markdown from "@components/misc/Markdown.astro";
+import ImageWrapper from "../components/misc/ImageWrapper.astro";
+import { homeConfig, profileConfig } from "../config";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
 const aboutPost = await getEntry("spec", "about");
-
 if (!aboutPost) {
 	throw new Error("About page content not found");
 }
-
 const { Content } = await render(aboutPost);
 ---
-<MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)}>
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-        <div class="card-base z-10 px-9 py-6 relative w-full ">
-            <Markdown class="mt-2">
+<MainGridLayout title={i18n(I18nKey.about)} description={homeConfig.positioning}>
+    <article class="rl-card rl-card--solid rl-ticks">
+        <header class="px-5 md:px-8 pt-6 pb-5 border-b border-[var(--rule)]">
+            <div class="flex items-center justify-between gap-2" data-scramble-host>
+                <span class="rl-code" data-scramble>{`DOC // DOSSIER // ${homeConfig.dossierCode}`}</span>
+                <span class="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink)]">
+                    <span class="rl-pulse" aria-hidden="true"></span>{homeConfig.status}
+                </span>
+            </div>
+            <div class="mt-4 flex items-center gap-4">
+                <span class="rl-chamfer block shrink-0 bg-[var(--accent)] p-[2px]" style="width: 64px; height: 64px;">
+                    <span class="rl-chamfer block w-full h-full overflow-hidden">
+                        <ImageWrapper src={profileConfig.avatar || ""} alt="北白川的头像" class="w-full h-full"></ImageWrapper>
+                    </span>
+                </span>
+                <div>
+                    <h1 class="flex items-baseline flex-wrap gap-x-3">
+                        <span lang="ja" class="text-[1.75rem] font-bold tracking-[0.04em] text-[var(--ink)]">{profileConfig.name}</span>
+                        <span class="text-lg text-[var(--ink-muted)]">{homeConfig.romaji}</span>
+                    </h1>
+                    <p class="mt-1 text-sm text-[var(--ink-secondary)]">{homeConfig.identity}</p>
+                </div>
+            </div>
+        </header>
+        <div class="px-5 md:px-8 py-6">
+            <Markdown class="markdown-content">
                 <Content />
             </Markdown>
         </div>
-    </div>
+    </article>
 </MainGridLayout>

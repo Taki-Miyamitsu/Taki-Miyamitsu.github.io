@@ -1,151 +1,75 @@
 <script lang="ts">
-import { onMount } from "svelte";
-
-import I18nKey from "../i18n/i18nKey";
-import { i18n } from "../i18n/translation";
 import { getPostUrlBySlug } from "../utils/url-utils";
 
-export let tags: string[];
-export let categories: string[];
-export let sortedPosts: Post[] = [];
-
-const params = new URLSearchParams(window.location.search);
-tags = params.has("tag") ? params.getAll("tag") : [];
-categories = params.has("category") ? params.getAll("category") : [];
-const uncategorized = params.get("uncategorized");
-
-interface Post {
+type ArchivePost = {
 	slug: string;
-	data: {
-		title: string;
-		tags: string[];
-		category?: string;
-		published: Date;
-	};
-}
+	data: { title: string; tags: string[]; category?: string | null; published: Date; type?: string; code?: string };
+};
 
-interface Group {
-	year: number;
-	posts: Post[];
-}
+let { sortedPosts = [] }: { sortedPosts?: ArchivePost[] } = $props();
 
-let groups: Group[] = [];
+const BADGE: Record<string, string> = { project: "PROJ", paper: "PAPER", article: "NOTE", essay: "ESSAY" };
 
-function formatDate(date: Date) {
-	const month = (date.getMonth() + 1).toString().padStart(2, "0");
-	const day = date.getDate().toString().padStart(2, "0");
-	return `${month}-${day}`;
-}
+// ?tag= / ?category= / ?uncategorized filters (links from chips and the index rail)
+const params = new URLSearchParams(window.location.search);
+const tags = params.getAll("tag");
+const categories = params.getAll("category");
+const uncategorized = params.has("uncategorized");
 
-function formatTag(tagList: string[]) {
-	return tagList.map((t) => `#${t}`).join(" ");
-}
+const filtered = $derived(
+	sortedPosts.filter((p) => {
+		if (tags.length && !p.data.tags?.some((t) => tags.includes(t))) return false;
+		if (categories.length && !(p.data.category && categories.includes(p.data.category))) return false;
+		if (uncategorized && p.data.category) return false;
+		return true;
+	}),
+);
 
-onMount(async () => {
-	let filteredPosts: Post[] = sortedPosts;
-
-	if (tags.length > 0) {
-		filteredPosts = filteredPosts.filter(
-			(post) =>
-				Array.isArray(post.data.tags) &&
-				post.data.tags.some((tag) => tags.includes(tag)),
-		);
+const groups = $derived.by(() => {
+	const map = new Map<number, ArchivePost[]>();
+	for (const p of filtered) {
+		const y = new Date(p.data.published).getUTCFullYear();
+		if (!map.has(y)) map.set(y, []);
+		map.get(y)?.push(p);
 	}
-
-	if (categories.length > 0) {
-		filteredPosts = filteredPosts.filter(
-			(post) => post.data.category && categories.includes(post.data.category),
-		);
-	}
-
-	if (uncategorized) {
-		filteredPosts = filteredPosts.filter((post) => !post.data.category);
-	}
-
-	const grouped = filteredPosts.reduce(
-		(acc, post) => {
-			const year = post.data.published.getFullYear();
-			if (!acc[year]) {
-				acc[year] = [];
-			}
-			acc[year].push(post);
-			return acc;
-		},
-		{} as Record<number, Post[]>,
-	);
-
-	const groupedPostsArray = Object.keys(grouped).map((yearStr) => ({
-		year: Number.parseInt(yearStr, 10),
-		posts: grouped[Number.parseInt(yearStr, 10)],
-	}));
-
-	groupedPostsArray.sort((a, b) => b.year - a.year);
-
-	groups = groupedPostsArray;
+	return [...map.entries()].sort((a, b) => b[0] - a[0]).map(([year, posts]) => ({ year, posts }));
 });
+
+const filterLabel = [...tags.map((t) => `#${t}`), ...categories, ...(uncategorized ? ["未分类"] : [])].join(" · ");
+const mmdd = (d: Date) => {
+	const x = new Date(d);
+	return `${String(x.getUTCMonth() + 1).padStart(2, "0")}.${String(x.getUTCDate()).padStart(2, "0")}`;
+};
 </script>
 
-<div class="card-base px-8 py-6">
-    {#each groups as group}
-        <div>
-            <div class="flex flex-row w-full items-center h-[3.75rem]">
-                <div class="w-[15%] md:w-[10%] transition text-2xl font-bold text-right text-75">
-                    {group.year}
-                </div>
-                <div class="w-[15%] md:w-[10%]">
-                    <div
-                            class="h-3 w-3 bg-none rounded-full outline outline-[var(--primary)] mx-auto
-                  -outline-offset-[2px] z-50 outline-3"
-                    ></div>
-                </div>
-                <div class="w-[70%] md:w-[80%] transition text-left text-50">
-                    {group.posts.length} {i18n(group.posts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}
-                </div>
-            </div>
+{#if filterLabel}
+    <p class="flex flex-wrap items-center gap-2 py-2 text-sm text-[var(--ink-secondary)]">
+        <span class="rl-code">FILTER</span>
+        <span class="font-semibold text-[var(--ink)]">{filterLabel}</span>
+        <a href="/archive/" class="ml-auto inline-flex items-center h-9 px-2 font-mono text-xs hover:text-[var(--accent-text)]">CLEAR ×</a>
+    </p>
+{/if}
 
-            {#each group.posts as post}
-                <a
-                        href={getPostUrlBySlug(post.slug)}
-                        aria-label={post.data.title}
-                        class="group btn-plain !block h-10 w-full rounded-lg hover:text-[initial]"
-                >
-                    <div class="flex flex-row justify-start items-center h-full">
-                        <!-- date -->
-                        <div class="w-[15%] md:w-[10%] transition text-sm text-right text-50">
-                            {formatDate(post.data.published)}
-                        </div>
-
-                        <!-- dot and line -->
-                        <div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center">
-                            <div
-                                    class="transition-all mx-auto w-1 h-1 rounded group-hover:h-5
-                       bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-[var(--primary)]
-                       outline outline-4 z-50
-                       outline-[var(--card-bg)]
-                       group-hover:outline-[var(--btn-plain-bg-hover)]
-                       group-active:outline-[var(--btn-plain-bg-active)]"
-                            ></div>
-                        </div>
-
-                        <!-- post title -->
-                        <div
-                                class="w-[70%] md:max-w-[65%] md:w-[65%] text-left font-bold
-                     group-hover:translate-x-1 transition-all group-hover:text-[var(--primary)]
-                     text-75 pr-8 whitespace-nowrap overflow-ellipsis overflow-hidden"
-                        >
-                            {post.data.title}
-                        </div>
-
-                        <!-- tag list -->
-                        <div
-                                class="hidden md:block md:w-[15%] text-left text-sm transition
-                     whitespace-nowrap overflow-ellipsis overflow-hidden text-30"
-                        >
-                            {formatTag(post.data.tags)}
-                        </div>
-                    </div>
-                </a>
-            {/each}
+{#each groups as group}
+    <div class="mt-4">
+        <div class="flex items-baseline gap-3 pb-1.5 border-b border-[var(--rule-strong)]">
+            <span class="font-display text-2xl font-bold text-[var(--ink)] tabular-nums">{group.year}</span>
+            <span class="rl-code">{String(group.posts.length).padStart(2, "0")} ENTRIES</span>
         </div>
-    {/each}
-</div>
+        <ol>
+            {#each group.posts as post}
+                <li>
+                    <a href={getPostUrlBySlug(post.slug)}
+                       class="group grid grid-cols-[3.5rem_4rem_minmax(0,1fr)] md:grid-cols-[3.5rem_4.5rem_minmax(0,1fr)_auto] items-center gap-3 min-h-11 py-2 border-b border-[var(--rule)] hover:bg-[var(--accent-soft)] transition-colors">
+                        <span class="font-mono text-xs text-[var(--ink-muted)] tabular-nums">{mmdd(post.data.published)}</span>
+                        <span class="rl-badge rl-badge--{post.data.type ?? 'article'} justify-self-start">{BADGE[post.data.type ?? "article"]}</span>
+                        <span class="truncate font-medium text-[var(--ink)] group-hover:text-[var(--accent-text)] transition-colors">{post.data.title}</span>
+                        <span class="hidden md:block font-mono text-[0.6875rem] text-[var(--ink-muted)] pr-2">{post.data.code ?? ""}</span>
+                    </a>
+                </li>
+            {/each}
+        </ol>
+    </div>
+{:else}
+    <p class="py-10 text-center text-sm text-[var(--ink-secondary)]">没有符合条件的条目。</p>
+{/each}

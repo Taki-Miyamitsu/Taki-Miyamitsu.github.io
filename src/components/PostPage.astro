@@ -2,51 +2,42 @@
 import type { CollectionEntry } from "astro:content";
 import { getPostUrlBySlug, url } from "@utils/url-utils";
 import { ENTRY_TYPE_ORDER, ENTRY_TYPES, type EntryType } from "../constants/entry-types";
+import { getSortedPosts } from "../utils/content-utils";
+import LedgerFilter from "./LedgerFilter.svelte";
 import PostCard from "./PostCard.astro";
 
 interface Props {
 	entries: CollectionEntry<"posts">[];
 	active?: EntryType | "all";
+	/** "filter": the homepage filters in place; "links": /type/* static routes */
+	mode?: "filter" | "links";
 	pageLabel?: string;
+	headingCode?: string;
 }
-const { entries, active = "all", pageLabel } = Astro.props;
+const { entries, active = "all", mode = "filter", pageLabel, headingCode = "04" } = Astro.props;
 
-const tabs = [
-	{ key: "all", label: "全部", href: url("/") },
-	...ENTRY_TYPE_ORDER.map((t) => ({ key: t, label: ENTRY_TYPES[t].label, href: url(`/type/${t}/`) })),
-];
+// filter mode counts what is on this page; link mode counts the whole archive
+const pool = mode === "filter" ? entries : await getSortedPosts();
+const counts: Record<string, number> = {};
+for (const t of ENTRY_TYPE_ORDER) counts[t] = pool.filter((p) => (p.data.type ?? "article") === t).length;
 
-let delay = 0;
-const interval = 50;
+const hrefs: Record<string, string> = { all: url("/") };
+for (const t of ENTRY_TYPE_ORDER) hrefs[t] = url(`/type/${t}/`);
+
+const title = active === "all" ? "研究日志" : ENTRY_TYPES[active].label;
+let n = 0;
 ---
-<section id="feed" class="card-base px-5 md:px-8 pt-6 pb-2 mb-4 text-[var(--ink)]">
-    <div class="flex flex-wrap items-end justify-between gap-4 pb-4 border-b-2 border-[var(--ink)]">
-        <div>
-            <p class="font-mono text-xs tracking-[0.14em] text-[var(--accent)]">LEDGER · 更新日志</p>
-            <h2 class="font-serif font-black text-[1.75rem] mt-1">
-                {active === "all" ? "最近更新" : ENTRY_TYPES[active].label}
-            </h2>
-        </div>
-        <nav aria-label="按类型筛选" class="flex flex-wrap gap-1 text-[0.8125rem]">
-            {tabs.map((t) => (
-                <a href={t.href} aria-current={t.key === active ? "page" : undefined}
-                   class:list={["inline-flex items-center h-9 px-3.5 rounded-full border transition active:scale-95",
-                       t.key === active
-                           ? "bg-[var(--ink)] text-[var(--page-bg)] border-[var(--ink)]"
-                           : "border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)]"]}>
-                    {t.label}
-                </a>
-            ))}
-        </nav>
+<section id="feed" aria-labelledby="ledger-head" class="scroll-mt-28">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3" data-scramble-host>
+        <h2 id="ledger-head" class="flex items-baseline gap-3">
+            <span class="rl-code" data-scramble>{`${headingCode} // RESEARCH LEDGER`}</span>
+            <span class="text-sm font-semibold text-[var(--ink)]">{title}</span>
+        </h2>
+        <LedgerFilter client:load counts={counts} total={pool.length} active={active} mode={mode} hrefs={hrefs} listId="ledger-list"></LedgerFilter>
     </div>
 
-    {entries.length === 0 ? (
-        <div class="py-16 text-center">
-            <p class="font-serif font-black text-xl mb-1">墨还未干</p>
-            <p class="text-sm text-[var(--ink-muted)]">这里将记录学习札记、项目复盘与论文笔记。</p>
-        </div>
-    ) : (
-        <div>
+    <div class="rl-card rl-card--solid rl-ticks px-3 md:px-5">
+        <div id="ledger-list">
             {entries.map((entry) => (
                 <PostCard
                     entry={entry}
@@ -59,12 +50,14 @@ const interval = 50;
                     image={entry.data.image}
                     description={entry.data.description}
                     draft={entry.data.draft}
-                    class:list="onload-animation last:border-b-0"
-                    style={`animation-delay: calc(var(--content-delay) + ${delay++ * interval}ms);`}
+                    style={`--i: ${n++}`}
                 ></PostCard>
             ))}
         </div>
-    )}
-
-    {pageLabel && <p class="font-mono text-xs text-[var(--ink-muted)] py-4 border-t border-[var(--rule)]">{pageLabel}</p>}
+        <div data-ledger-empty hidden={entries.length > 0} class="py-14 text-center">
+            <p class="font-semibold text-[var(--ink)]">暂无条目</p>
+            <p class="mt-1 text-sm text-[var(--ink-secondary)]">这一栏还没有记录，稍后再来看看。</p>
+        </div>
+        {pageLabel && <p class="rl-code py-3 border-t border-[var(--rule)]">{pageLabel}</p>}
+    </div>
 </section>

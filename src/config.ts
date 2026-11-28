@@ -12,8 +12,8 @@ export const siteConfig: SiteConfig = {
 	subtitle: "研究手帖",
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
-		hue: 155, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345
-		fixed: false, // Hide the theme color picker for visitors
+		hue: 230, // Only feeds Fuwari's code-block tokens; the site palette lives in src/styles/redesign.css
+		fixed: true, // Hue picker removed: the Rhine Lab palette is fixed
 	},
 	banner: {
 		enable: false,
@@ -70,32 +70,51 @@ export const profileConfig: ProfileConfig = {
 	],
 };
 
-/* ---- Homepage redesign: hero, status ticker and toolkit ---- */
+/* ---- Homepage (Rhine Lab dossier) ---- */
+export type FocusArea = { id: string; code: string; label: string; desc: string };
+export type RecordItem = {
+	year: string;
+	title: string;
+	note: string;
+	kind: "honor" | "teaching";
+	href?: string;
+};
+
 export const homeConfig = {
 	romaji: "Kitashirakawa",
 	handle: "Taki-Miyamitsu",
-	seal: "研究手帖",
-	kicker: "CS × FINANCIAL ENGINEERING · NANJING UNIVERSITY",
-	headline: ["在计算与金融之间，", "寻找可解释的答案。"],
-	intro:
-		"南京大学计算机科学与技术系本科生，修读计算机科学与技术、金融工程双学位。关注算法、机器学习与金融建模，希望把模型转化为可靠、可复现的实现。",
+	dossierCode: "NJU-CS×FE",
 	status: "推免准备中",
-	// Scrolling ticker under the navbar. Edit freely; leave `text` empty to hide an item.
-	ticker: [
-		{ label: "STATUS", text: "推免准备中", accent: true },
-		{ label: "READING", text: "大模型实现的等价性验证 · Emerge / TrainVerify / GraphGuard / Scalify" },
-		{ label: "BUILDING", text: "" },
-		{ label: "TEACHING", text: "《程序设计基础》2026 秋 助教" },
-		{ label: "LEARNING", text: "随机过程 · 机器学习" },
-		{ label: "LOC", text: "南京 · 32.06°N 118.78°E" },
-	],
-	// Sidebar "履历" card: honors and teaching, newest first
+	statusYear: "2026",
+	identity: "南京大学 · 计算机科学与技术 × 金融工程 双学位",
+	positioning:
+		"聚焦大模型实现等价性验证、机器学习系统与金融量化建模，致力于将理论模型转化为可验证、可复现的可靠实现。",
+	// Three research focuses: chips in the dossier, node clusters in the orbit lens
+	focusAreas: [
+		{ id: "verify", code: "FV", label: "Formal Verification", desc: "大模型等价性验证" },
+		{ id: "systems", code: "LS", label: "LLM & Systems", desc: "PyTorch / C++ 工程" },
+		{ id: "quant", code: "QM", label: "Quant & ML", desc: "随机过程 / 金融建模" },
+	] satisfies FocusArea[],
+	// Honors and teaching milestones, newest first (shown in the Telemetry Lens)
 	record: [
-		{ year: "2026", title: "ICM/MCM Meritorious Winner", note: "美国大学生数学建模竞赛", kind: "honor" },
-		{ year: "2026 秋", title: "《程序设计基础》助教", note: "设计课程大作业框架 StardewLite", kind: "teaching", href: "/posts/stardewlite-framework/" },
+		{ year: "2026", title: "ICM/MCM Meritorious Winner", note: "美赛 M 奖", kind: "honor" },
+		{ year: "2026 秋", title: "《程序设计基础》助教", note: "StardewLite 教学框架", kind: "teaching", href: "/posts/stardewlite-framework/" },
 		{ year: "2025", title: "APMCM 国际三等奖", note: "亚太地区大学生数学建模竞赛", kind: "honor" },
+	] satisfies RecordItem[],
+	// Third "Selected Works" card: aggregates the paper notes of one cluster
+	featuredCluster: {
+		code: "CLUSTER-01",
+		cluster: "llm-equivalence",
+		title: "大模型实现的等价性验证",
+		desc: "精读专题：如何证明分布式 / 跨框架的大模型实现与参考模型计算等价。",
+		tags: ["Formal Verification", "Distributed Training"],
+	},
+	// Skill matrix in the index rail, grouped by domain
+	toolkit: [
+		{ group: "Systems", items: ["C / C++", "Python", "Codex Workflow"] },
+		{ group: "AI & ML", items: ["PyTorch", "Transformer", "机器学习"] },
+		{ group: "Quant", items: ["随机过程", "概率统计", "金融建模"] },
 	],
-	toolkit: ["C / C++", "Python", "PyTorch", "金融建模", "概率统计", "机器学习", "Codex"],
 	cv: "", // e.g. "/cv.pdf" after putting the file in /public
 };
 

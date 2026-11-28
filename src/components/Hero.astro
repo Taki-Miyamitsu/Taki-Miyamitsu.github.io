@@ -1,69 +1,108 @@
 ---
 import { homeConfig, profileConfig } from "../config";
-import { priceWalk, riverPaths } from "../utils/curve-utils";
+import { getSortedPosts } from "../utils/content-utils";
 import { url } from "../utils/url-utils";
+import ImageWrapper from "./misc/ImageWrapper.astro";
+import RhineOrbitCanvas from "./RhineOrbitCanvas.svelte";
 
-const rivers = riverPaths(1440, 460, 8);
-const price = priceWalk(profileConfig.name + homeConfig.romaji);
-const [endX, endY] = price.end;
+// Real metadata instead of a build-time clock: the newest entry's publish date
+const latest = (await getSortedPosts())[0]?.data.published;
+const fmt = (d: Date) =>
+	`${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}`;
+const syncStamp = latest ? fmt(latest) : "—";
 
-const today = new Date();
-const stamp = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, "0")}.${String(today.getDate()).padStart(2, "0")}`;
-
-const tickerItems = homeConfig.ticker.filter((t) => t.text);
-const sealChars = [...homeConfig.seal];
+const github = `https://github.com/${homeConfig.handle}`;
 ---
-<section id="hero" class="relative w-full overflow-hidden border-b border-[var(--rule)] text-[var(--ink)] mb-8">
-    <!-- status ticker -->
-    {tickerItems.length > 0 && (
-        <div class="ticker font-mono text-xs tracking-wide text-[var(--ink-muted)] border-b border-[var(--rule)] py-2" aria-label="此刻动态">
-            <div class="ticker-track">
-                {[0, 1].map((copy) => tickerItems.map((t) => (
-                    <span aria-hidden={copy === 1 ? "true" : undefined}>
-                        <b class:list={["font-medium", t.accent ? "text-[var(--accent)]" : "text-[var(--ink)]"]}>{t.accent ? "● " : ""}{t.label}</b>
-                        <span class="ml-3">{t.text}</span>
-                    </span>
-                )))}
-            </div>
-        </div>
-    )}
-
-    <!-- flowing lines -->
-    <svg viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
-         class="absolute left-0 right-0 bottom-0 w-full h-[calc(100%_-_2.25rem)] pointer-events-none">
-        <g fill="none" stroke="var(--river)" stroke-width="1.2">
-            {rivers.map((d) => <path d={d}></path>)}
-        </g>
-        <path d={price.d} fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.85"></path>
-        <line x1={endX} y1={endY} x2="1440" y2={endY} stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 5" opacity="0.6"></line>
-        <circle class="pulse-ring" cx={endX} cy={endY} r="8" fill="none" stroke="var(--accent)" stroke-width="1.5"></circle>
-        <circle cx={endX} cy={endY} r="5" fill="var(--accent)"></circle>
-        <text x={endX - 16} y={endY - 14} text-anchor="end" font-family="JetBrains Mono Variable, monospace" font-size="12" fill="var(--accent)" letter-spacing="1">NOW · {stamp}</text>
-    </svg>
-
-    <!-- copy -->
-    <div class="relative max-w-[var(--page-width)] mx-auto px-6 md:px-8 pt-12 pb-16 md:pt-14 md:pb-20 flex flex-wrap gap-8 md:gap-12 items-start">
-        <div class="flex items-start gap-3">
-            <h1 lang="ja" class="vname font-name-ja m-0 text-[4.5rem] md:text-[6.5rem] leading-none font-black">{profileConfig.name}</h1>
-            <span aria-hidden="true"
-                  class="font-serif mt-1.5 w-11 py-1.5 flex flex-col items-center border-2 border-[var(--seal)] text-[var(--seal)] rounded text-[0.95rem] leading-tight font-black -rotate-[4deg]">
-                {sealChars.map((c) => <span>{c}</span>)}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
+    <!-- [01 // OPERATOR DOSSIER] -->
+    <section aria-labelledby="dossier-name"
+             class="cal-item lg:col-span-7 rl-card rl-card--solid rl-ticks p-5 md:p-6 flex flex-col gap-3.5 lg:min-h-[340px] xl:h-[360px]" style="--i: 0">
+        <div class="flex items-center justify-between gap-3" data-scramble-host>
+            <span class="rl-code" data-scramble>{`01 // DOSSIER // ${homeConfig.dossierCode}`}</span>
+            <span class="inline-flex items-center gap-2 h-7 px-3 rounded-full border border-[var(--rule)] bg-[var(--accent-soft)] text-xs font-medium text-[var(--ink)]">
+                <span class="rl-pulse" aria-hidden="true"></span>
+                {homeConfig.status} · {homeConfig.statusYear}
             </span>
         </div>
-        <div class="flex-[1_1_26rem] max-w-[40rem] pt-2 hero-copy">
-            <p class="font-mono text-xs tracking-[0.14em] text-[var(--accent)] mb-4">{homeConfig.kicker}</p>
-            <h2 class="font-serif font-black text-[1.9rem] md:text-[2.75rem] leading-[1.3] mb-5">
-                {homeConfig.headline.map((line, i) => <>{line}{i < homeConfig.headline.length - 1 && <br />}</>)}
-            </h2>
-            <p class="text-base text-[var(--ink-muted)] max-w-[34rem] mb-7 leading-relaxed">{homeConfig.intro}</p>
-            <div class="flex flex-wrap gap-3">
-                <a href="#feed" class="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-[var(--ink)] text-[var(--page-bg)] font-medium transition hover:opacity-85 active:scale-95">
-                    阅读最新文章 <span aria-hidden="true">→</span>
-                </a>
-                <a href={homeConfig.cv || url("/about/")} class="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-[var(--rule)] bg-[var(--card-bg)] font-medium transition hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95">
-                    {homeConfig.cv ? "下载 CV" : "关于我"}
-                </a>
+        <div class="cal-sweep h-px bg-[var(--rule-strong)] origin-left" aria-hidden="true"></div>
+
+        <div class="flex items-center gap-4">
+            <span class="rl-chamfer block shrink-0 bg-[var(--accent)] p-[2px]" style="width: 64px; height: 64px;">
+                <span class="rl-chamfer block w-full h-full overflow-hidden">
+                    <ImageWrapper src={profileConfig.avatar || ""} alt="北白川的头像" class="w-full h-full"></ImageWrapper>
+                </span>
+            </span>
+            <div class="min-w-0">
+                <h1 id="dossier-name" class="flex items-baseline flex-wrap gap-x-3 leading-tight">
+                    <span lang="ja" class="text-[1.75rem] md:text-[2rem] font-bold tracking-[0.04em] text-[var(--ink)]">{profileConfig.name}</span>
+                    <span class="font-display text-base md:text-lg font-medium text-[var(--ink-muted)]">{homeConfig.romaji}</span>
+                </h1>
+                <p class="mt-1 text-sm text-[var(--ink-secondary)]">{homeConfig.identity}</p>
             </div>
         </div>
-    </div>
-</section>
+
+        <p class="text-[0.95rem] leading-relaxed text-[var(--ink)] max-w-[40rem]">{homeConfig.positioning}</p>
+
+        <div class="flex flex-wrap gap-2" role="group" aria-label="研究焦点：悬停或点击以在右侧星轨图中高亮">
+            {homeConfig.focusAreas.map((f) => (
+                <button type="button" class="rl-focus" data-focus-chip={f.id} aria-pressed="false" title={f.desc} aria-description={f.desc}>
+                    <span class="rl-focus__code">{f.code}</span>
+                    <span class="font-medium">{f.label}</span>
+                </button>
+            ))}
+        </div>
+
+        <div class="flex flex-wrap gap-2 mt-auto pt-1">
+            <a href={url("/about/")} data-sheen class="liquid-glass-pill tap inline-flex items-center gap-1.5 h-10 px-4 text-sm font-medium text-[var(--ink)]">
+                学术档案 <span class="font-mono text-[0.625rem] text-[var(--ink-muted)]">/ ABOUT</span>
+            </a>
+            <a href={github} target="_blank" rel="noopener" data-sheen class="liquid-glass-pill tap inline-flex items-center gap-1.5 h-10 px-4 text-sm font-medium text-[var(--ink)]">
+                GitHub <span aria-hidden="true">↗</span>
+            </a>
+            <a href="#works" class="tap inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-sm font-medium bg-[var(--ink)] text-[var(--page-bg)] hover:opacity-90 transition-opacity">
+                核心成果 <span aria-hidden="true">↓</span>
+            </a>
+            {homeConfig.cv && (
+                <a href={url(homeConfig.cv)} data-sheen class="liquid-glass-pill tap inline-flex items-center gap-1.5 h-10 px-4 text-sm font-medium text-[var(--ink)]">下载 CV</a>
+            )}
+        </div>
+    </section>
+
+    <!-- [02 // TELEMETRY LENS] -->
+    <section aria-label="研究焦点星轨与荣誉里程碑" data-sheen
+             class="cal-item lg:col-span-5 liquid-glass-lens p-4 flex flex-col gap-2.5 lg:min-h-[340px] xl:h-[360px]" style="--i: 1">
+        <span class="lens-scale" aria-hidden="true"></span>
+        <span class="lens-rim" aria-hidden="true"></span>
+
+        <div class="flex items-center justify-between px-1" data-scramble-host>
+            <span class="rl-code" data-scramble>02 // OPTIC-01</span>
+            <span class="rl-code">SYNC // {syncStamp}</span>
+        </div>
+
+        <div class="h-[152px] xl:h-auto xl:flex-1 xl:min-h-0 -mx-1">
+            <RhineOrbitCanvas client:load focusAreas={homeConfig.focusAreas}></RhineOrbitCanvas>
+        </div>
+
+        <ol class="rounded-[3px] border border-[var(--rule)] bg-[var(--surface-card)] divide-y divide-[var(--rule)]" aria-label="荣誉与教学">
+            {homeConfig.record.map((r) => {
+                const Row = r.href ? "a" : "div";
+                return (
+                    <li>
+                        <Row href={r.href ? url(r.href) : undefined}
+                             class:list={["grid grid-cols-[3.4rem_minmax(0,1fr)_auto] items-center gap-2 px-3 min-h-[2.4rem] py-1",
+                                 r.href && "rl-hover group transition-colors hover:bg-[var(--accent-soft)]"]}>
+                            <span class="font-mono text-[0.6875rem] text-[var(--ink-muted)]">{r.year}</span>
+                            <span class="min-w-0 leading-tight">
+                                <span class="block text-sm font-semibold text-[var(--ink)] truncate rl-hover-title">
+                                    <span aria-hidden="true" class:list={["mr-1", r.kind === "honor" ? "text-[var(--accent-text)]" : "text-[var(--accent-lab)]"]}>{r.kind === "honor" ? "★" : "◆"}</span>{r.title}
+                                </span>
+                                <span class="block text-xs text-[var(--ink-secondary)] truncate">{r.note}</span>
+                            </span>
+                            {r.href ? <span class="rl-arrow text-[var(--ink-muted)]" aria-hidden="true">→</span> : <span></span>}
+                        </Row>
+                    </li>
+                );
+            })}
+        </ol>
+    </section>
+</div>

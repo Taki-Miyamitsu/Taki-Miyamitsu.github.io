@@ -5,6 +5,9 @@ description: "GraphGuard：用迭代重写静态检查分布式模型的输出�
 type: paper
 category: 论文笔记
 tags: [形式化验证, 分布式训练, 计算图]
+code: "REF-03"
+venue: "arXiv:2508.09505"
+cluster: "llm-equivalence"
 ---
 
 | | |

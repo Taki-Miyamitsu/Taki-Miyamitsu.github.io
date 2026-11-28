@@ -11,89 +11,67 @@ import {
 import { onMount } from "svelte";
 import type { LIGHT_DARK_MODE } from "@/types/config.ts";
 
-const seq: LIGHT_DARK_MODE[] = [LIGHT_MODE, DARK_MODE, AUTO_MODE];
+let { class: className = "" }: { class?: string } = $props();
+
+const options: { mode: LIGHT_DARK_MODE; icon: string; label: string }[] = [
+	{ mode: LIGHT_MODE, icon: "material-symbols:wb-sunny-outline-rounded", label: i18n(I18nKey.lightMode) },
+	{ mode: DARK_MODE, icon: "material-symbols:dark-mode-outline-rounded", label: i18n(I18nKey.darkMode) },
+	{ mode: AUTO_MODE, icon: "material-symbols:radio-button-partial-outline", label: i18n(I18nKey.systemMode) },
+];
+
 let mode: LIGHT_DARK_MODE = $state(AUTO_MODE);
+let open = $state(false);
+let root: HTMLDivElement | undefined = $state();
+
+const current = $derived(options.find((o) => o.mode === mode) ?? options[2]);
+
+function choose(newMode: LIGHT_DARK_MODE) {
+	mode = newMode;
+	setTheme(newMode);
+	open = false;
+}
 
 onMount(() => {
 	mode = getStoredTheme();
-	const darkModePreference = window.matchMedia("(prefers-color-scheme: dark)");
-	const changeThemeWhenSchemeChanged: Parameters<
-		typeof darkModePreference.addEventListener<"change">
-	>[1] = (_e) => {
-		applyThemeToDocument(mode);
+	const media = window.matchMedia("(prefers-color-scheme: dark)");
+	const onScheme = () => applyThemeToDocument(mode);
+	media.addEventListener("change", onScheme);
+
+	// The navbar persists across Swup visits, so these bind exactly once.
+	const onDocClick = (e: MouseEvent) => {
+		if (open && root && e.target instanceof Node && !root.contains(e.target)) open = false;
 	};
-	darkModePreference.addEventListener("change", changeThemeWhenSchemeChanged);
+	const onKey = (e: KeyboardEvent) => {
+		if (e.key === "Escape") open = false;
+	};
+	document.addEventListener("click", onDocClick);
+	document.addEventListener("keydown", onKey);
 	return () => {
-		darkModePreference.removeEventListener(
-			"change",
-			changeThemeWhenSchemeChanged,
-		);
+		media.removeEventListener("change", onScheme);
+		document.removeEventListener("click", onDocClick);
+		document.removeEventListener("keydown", onKey);
 	};
 });
-
-function switchScheme(newMode: LIGHT_DARK_MODE) {
-	mode = newMode;
-	setTheme(newMode);
-}
-
-function toggleScheme() {
-	let i = 0;
-	for (; i < seq.length; i++) {
-		if (seq[i] === mode) {
-			break;
-		}
-	}
-	switchScheme(seq[(i + 1) % seq.length]);
-}
-
-function showPanel() {
-	const panel = document.querySelector("#light-dark-panel");
-	panel.classList.remove("float-panel-closed");
-}
-
-function hidePanel() {
-	const panel = document.querySelector("#light-dark-panel");
-	panel.classList.add("float-panel-closed");
-}
 </script>
 
-<!-- z-50 make the panel higher than other float panels -->
-<div class="relative z-50" role="menu" tabindex="-1" onmouseleave={hidePanel}>
-    <button aria-label="Light/Dark Mode" role="menuitem" class="relative btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="scheme-switch" onclick={toggleScheme} onmouseenter={showPanel}>
-        <div class="absolute" class:opacity-0={mode !== LIGHT_MODE}>
-            <Icon icon="material-symbols:wb-sunny-outline-rounded" class="text-[1.25rem]"></Icon>
-        </div>
-        <div class="absolute" class:opacity-0={mode !== DARK_MODE}>
-            <Icon icon="material-symbols:dark-mode-outline-rounded" class="text-[1.25rem]"></Icon>
-        </div>
-        <div class="absolute" class:opacity-0={mode !== AUTO_MODE}>
-            <Icon icon="material-symbols:radio-button-partial-outline" class="text-[1.25rem]"></Icon>
-        </div>
+<div class={`relative ${className}`} bind:this={root}>
+    <button type="button" aria-label={`主题：${current.label}`} aria-haspopup="menu" aria-expanded={open}
+            onclick={() => (open = !open)}
+            class="tap-sq inline-flex items-center justify-center w-10 h-10 rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--accent-soft)] transition-colors">
+        <Icon icon={current.icon} class="text-[1.2rem]"></Icon>
     </button>
 
-    <div id="light-dark-panel" class="hidden lg:block absolute transition float-panel-closed top-11 -right-2 pt-5" >
-        <div class="card-base float-panel p-2">
-            <button class="flex transition whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium active:scale-95 mb-0.5"
-                    class:current-theme-btn={mode === LIGHT_MODE}
-                    onclick={() => switchScheme(LIGHT_MODE)}
-            >
-                <Icon icon="material-symbols:wb-sunny-outline-rounded" class="text-[1.25rem] mr-3"></Icon>
-                {i18n(I18nKey.lightMode)}
+    <div role="menu" aria-label="主题" inert={!open}
+         class="liquid-glass liquid-glass--menu float-panel absolute right-0 top-[calc(100%+0.6rem)] w-40 p-1.5 z-50"
+         class:float-panel-closed={!open}>
+        {#each options as o}
+            <button type="button" role="menuitemradio" aria-checked={mode === o.mode} onclick={() => choose(o.mode)}
+                    class="tap flex items-center gap-2.5 w-full h-10 px-2.5 rounded-lg text-sm transition-colors
+                           {mode === o.mode ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold' : 'text-[var(--ink)] hover:bg-[var(--surface-subtle)]'}">
+                <Icon icon={o.icon} class="text-[1.1rem]"></Icon>
+                {o.label}
+                {#if mode === o.mode}<span class="ml-auto font-mono text-[0.625rem]">ON</span>{/if}
             </button>
-            <button class="flex transition whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium active:scale-95 mb-0.5"
-                    class:current-theme-btn={mode === DARK_MODE}
-                    onclick={() => switchScheme(DARK_MODE)}
-            >
-                <Icon icon="material-symbols:dark-mode-outline-rounded" class="text-[1.25rem] mr-3"></Icon>
-                {i18n(I18nKey.darkMode)}
-            </button>
-            <button class="flex transition whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium active:scale-95"
-                    class:current-theme-btn={mode === AUTO_MODE}
-                    onclick={() => switchScheme(AUTO_MODE)}
-            >
-                <Icon icon="material-symbols:radio-button-partial-outline" class="text-[1.25rem] mr-3"></Icon>
-                {i18n(I18nKey.systemMode)}
-            </button>
-        </div>
+        {/each}
     </div>
 </div>

@@ -2,7 +2,6 @@
 import type { CollectionEntry } from "astro:content";
 import path from "node:path";
 import { ENTRY_TYPES } from "../constants/entry-types";
-import { sparkline } from "../utils/curve-utils";
 import { getCategoryUrl, getDir, getTagUrl } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
 
@@ -18,67 +17,71 @@ interface Props {
 	image: string;
 	description: string;
 	draft: boolean;
-	style: string;
+	style?: string;
 }
 const { entry, title, url, published, tags, category, image, description, draft, style } =
 	Astro.props;
 const className = Astro.props.class;
 
-const kind = ENTRY_TYPES[entry.data.type ?? "article"];
-const hasCover = !!image;
-const spark = sparkline(entry.slug + title);
-const coverStroke = kind.color;
+const type = entry.data.type ?? "article";
+const kind = ENTRY_TYPES[type];
+const { code, venue, repo, progress } = entry.data;
+const arxivId = venue?.match(/^arXiv:(\S+)$/)?.[1];
 
-const mm = String(published.getUTCMonth() + 1).padStart(2, "0");
-const dd = String(published.getUTCDate()).padStart(2, "0");
+const stamp = `${published.getUTCFullYear()}.${String(published.getUTCMonth() + 1).padStart(2, "0")}.${String(published.getUTCDate()).padStart(2, "0")}`;
 
 const { remarkPluginFrontmatter } = await entry.render();
-const progress = entry.data.progress;
 ---
-<article class:list={["ledger-row relative grid grid-cols-[4.5rem_minmax(0,1fr)] md:grid-cols-[5.75rem_minmax(0,1fr)_12.5rem] gap-4 md:gap-6 py-6 border-b border-[var(--rule)] text-[var(--ink)]", className]} style={style}>
-    <!-- date column -->
-    <div class="font-mono flex flex-col gap-1 text-xs text-[var(--ink-muted)]">
-        <time datetime={published.toISOString()} class="flex flex-col gap-1">
-            <span class="text-[1.375rem] leading-none font-medium text-[var(--ink)]">{mm}.{dd}</span>
-            <span>{published.getUTCFullYear()}</span>
-        </time>
-        <span style={`color: ${kind.color}`}>{kind.mark} {kind.label}</span>
-        {draft && <span class="text-[var(--seal)]">草稿</span>}
+<article class:list={["ledger-item rl-hover relative grid grid-cols-[5.5rem_minmax(0,1fr)] md:grid-cols-[7.5rem_minmax(0,1fr)_9rem] gap-x-4 md:gap-x-6 py-5 px-1 md:px-2 border-b border-[var(--rule)] last:border-b-0", className]}
+         style={style} data-ledger-item data-type={type}>
+    <span class="rl-frame" aria-hidden="true"></span>
+
+    <!-- 1 · date + type rail -->
+    <div class="flex flex-col items-start gap-1.5 pt-0.5">
+        <time datetime={published.toISOString()} class="font-mono text-[0.8125rem] font-medium text-[var(--ink)] tabular-nums">{stamp}</time>
+        <span class:list={["rl-badge", `rl-badge--${type}`]}>{kind.badge}</span>
+        {code && <span class="rl-code">{code}</span>}
+        {draft && <span class="rl-code !text-[var(--accent-text)]">DRAFT</span>}
     </div>
 
-    <!-- body -->
+    <!-- 2 · body -->
     <div class="min-w-0">
-        <h3 class="m-0 mb-2">
-            <a href={url} class="ledger-title font-serif font-black text-[1.3rem] md:text-[1.4rem] leading-snug transition after:absolute after:inset-0">{title}</a>
+        <h3 class="text-[1.05rem] md:text-lg font-semibold leading-snug text-[var(--ink)]">
+            <a href={url} class:list={["rl-hover-title transition-colors after:absolute after:inset-0", type === "essay" && "essay-body"]}>{title}</a>
         </h3>
-        <p class="text-sm text-[var(--ink-muted)] mb-3 line-clamp-2">{description || remarkPluginFrontmatter.excerpt}</p>
-        <div class="relative z-10 flex flex-wrap gap-2 items-center">
+        <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)] line-clamp-2">{description || remarkPluginFrontmatter.excerpt}</p>
+        <div class="relative z-10 mt-3 flex flex-wrap items-center gap-1.5">
             {category && <a class="chip" href={getCategoryUrl(category)}>{category}</a>}
             {tags.slice(0, 3).map((t) => <a class="chip font-mono" href={getTagUrl(t)}>#{t}</a>)}
-            {entry.data.repo && <a class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]" href={`https://github.com/${entry.data.repo}`} title={entry.data.repo}>· GitHub 仓库 ↗</a>}
+            {repo && (
+                <a href={`https://github.com/${repo}`} target="_blank" rel="noopener" title={repo}
+                   class="inline-flex items-center h-6 px-1.5 font-mono text-[0.6875rem] text-[var(--ink-secondary)] hover:text-[var(--accent-text)]">GITHUB ↗</a>
+            )}
+            {arxivId && (
+                <a href={`https://arxiv.org/abs/${arxivId}`} target="_blank" rel="noopener"
+                   class="inline-flex items-center h-6 px-1.5 font-mono text-[0.6875rem] text-[var(--accent-lab)] hover:underline">arXiv:{arxivId} ↗</a>
+            )}
             {typeof progress === "number" ? (
-                <span class="font-mono inline-flex items-center gap-2 text-xs text-[var(--ink-muted)]">
-                    进度
-                    <span class="w-20 h-1.5 rounded-full bg-[var(--rule)] overflow-hidden inline-block" role="img" aria-label={`阅读进度 ${progress}%`}>
-                        <span class="block h-full bg-[var(--ink)]" style={`width: ${progress}%`}></span>
-                    </span>
+                <span class="inline-flex items-center gap-2 font-mono text-[0.6875rem] text-[var(--ink-secondary)]">
+                    VERIFY
+                    <span class="rl-progress" style={`--p: ${progress / 100}`} role="progressbar" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100" aria-label="阅读进度"><span></span></span>
                     {progress}%
                 </span>
-            ) : !entry.data.repo && (
-                <span class="font-mono text-xs text-[var(--ink-muted)]">· {remarkPluginFrontmatter.words} 字 · {remarkPluginFrontmatter.minutes} 分钟</span>
+            ) : (
+                <span class="font-mono text-[0.6875rem] text-[var(--ink-muted)]">{remarkPluginFrontmatter.words} 字 · {remarkPluginFrontmatter.minutes} MIN</span>
             )}
         </div>
     </div>
 
-    <!-- cover: real image, or a curve generated from the title -->
-    <div class="hidden md:block h-[7.75rem] rounded-[0.625rem] overflow-hidden bg-[var(--card-bg)] border border-[var(--rule)]" aria-hidden="true">
-        {hasCover ? (
-            <ImageWrapper src={image} basePath={path.join("content/posts/", getDir(entry.id))} alt="" class="w-full h-full"></ImageWrapper>
+    <!-- 3 · real cover, else a precise right-aligned mark -->
+    <div class="hidden md:flex flex-col items-end justify-between gap-2 text-right">
+        {image ? (
+            <div class="w-full h-[5.5rem] overflow-hidden border border-[var(--rule-strong)] rounded-[2px]">
+                <ImageWrapper src={image} basePath={path.join("content/posts/", getDir(entry.id))} alt="" class="w-full h-full"></ImageWrapper>
+            </div>
         ) : (
-            <svg viewBox="0 0 200 124" preserveAspectRatio="none" class="w-full h-full block">
-                <path d={spark.area} fill={coverStroke} opacity="0.1"></path>
-                <path d={spark.line} fill="none" stroke={coverStroke} stroke-width="1.6" vector-effect="non-scaling-stroke"></path>
-            </svg>
+            <span class="font-mono text-[0.6875rem] leading-snug text-[var(--ink-secondary)] break-all">{venue ?? category ?? ""}</span>
         )}
+        <span class="rl-arrow font-mono text-[var(--ink-muted)]" aria-hidden="true">→</span>
     </div>
 </article>

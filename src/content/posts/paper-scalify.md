@@ -5,6 +5,9 @@ description: "Scalify：通过检查计算图的语义等价，发现生产级�
 type: paper
 category: 论文笔记
 tags: [形式化验证, 分布式训练, 计算图]
+code: "REF-02"
+venue: "arXiv:2509.10694"
+cluster: "llm-equivalence"
 ---
 
 | | |

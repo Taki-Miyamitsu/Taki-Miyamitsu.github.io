@@ -1,31 +1,23 @@
 ---
-
-import I18nKey from "../../i18n/i18nKey";
-import { i18n } from "../../i18n/translation";
 import { getTagList } from "../../utils/content-utils";
 import { getTagUrl } from "../../utils/url-utils";
-import ButtonTag from "../control/ButtonTag.astro";
 import WidgetLayout from "./WidgetLayout.astro";
-
-const tags = await getTagList();
-
-const COLLAPSED_HEIGHT = "7.5rem";
-
-const isCollapsed = tags.length >= 20;
 
 interface Props {
 	class?: string;
 	style?: string;
 }
+const { style } = Astro.props;
 const className = Astro.props.class;
-const style = Astro.props.style;
+// high-frequency first
+const tags = (await getTagList()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 14);
 ---
-<WidgetLayout name={i18n(I18nKey.tags)} id="tags" isCollapsed={isCollapsed} collapsedHeight={COLLAPSED_HEIGHT} class={className} style={style}>
-    <div class="flex gap-2 flex-wrap">
-        {tags.map(t => (
-            <ButtonTag href={getTagUrl(t.name)} label={`View all posts with the ${t.name.trim()} tag`}>
-                {t.name.trim()}
-            </ButtonTag>
+<WidgetLayout name="高频标签" code="IDX-03 // TAGS" id="tags" class={className} style={style}>
+    <div class="flex flex-wrap gap-1.5">
+        {tags.map((t) => (
+            <a class="chip gap-1" href={getTagUrl(t.name)} aria-label={`查看标签「${t.name.trim()}」下的全部条目`}>
+                {t.name.trim()}<span class="font-mono text-[0.625rem] text-[var(--ink-muted)]">{t.count}</span>
+            </a>
         ))}
     </div>
 </WidgetLayout>

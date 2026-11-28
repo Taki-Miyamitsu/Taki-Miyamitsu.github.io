@@ -5,6 +5,9 @@ description: "TrainVerify：形式化验证大模型的并行训练方案与参�
 type: paper
 category: 论文笔记
 tags: [形式化验证, 分布式训练, 大模型]
+code: "REF-01"
+venue: "arXiv:2506.15961"
+cluster: "llm-equivalence"
 ---
 
 | | |

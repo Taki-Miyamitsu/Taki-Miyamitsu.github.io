@@ -16,6 +16,11 @@ const postsCollection = defineCollection({
 		/* paper: reading progress 0-100; project: GitHub repo "owner/name" */
 		progress: z.number().min(0).max(100).optional(),
 		repo: z.string().optional(),
+		/* Rhine Lab dossier metadata */
+		featured: z.boolean().optional().default(false), // pin to homepage "Selected Works"
+		code: z.string().optional(), // archive code, e.g. "PRJ-01", "REF-01"
+		venue: z.string().optional(), // source / key metric badge, e.g. "arXiv:2506.15961"
+		cluster: z.string().optional(), // topic cluster id, e.g. "llm-equivalence"
 
 		/* For internal use */
 		prevTitle: z.string().default(""),

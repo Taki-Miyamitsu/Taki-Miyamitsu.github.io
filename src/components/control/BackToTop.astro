@@ -1,49 +1,32 @@
 ---
 import { Icon } from "astro-icon/components";
 ---
+<!-- Liquid Glass floating action: visibility toggled by rhine-motion (.is-shown) -->
+<button id="back-to-top-btn" type="button" aria-label="回到顶部" data-sheen
+        class="tap-sq liquid-glass-pill back-to-top fixed right-4 md:right-6 bottom-6 z-40 w-11 h-11 inline-flex items-center justify-center text-[var(--ink)]">
+    <Icon name="material-symbols:keyboard-arrow-up-rounded" class="text-[1.5rem]"></Icon>
+</button>
 
-<!-- There can't be a filter on parent element, or it will break `fixed` -->
-<div class="back-to-top-wrapper hidden lg:block">
-    <div id="back-to-top-btn" class="back-to-top-btn hide flex items-center rounded-2xl overflow-hidden transition" onclick="backToTop()">
-        <button aria-label="Back to Top" class="btn-card h-[3.75rem] w-[3.75rem]">
-            <Icon name="material-symbols:keyboard-arrow-up-rounded" class="mx-auto"></Icon>
-        </button>
-    </div>
-</div>
-
-<style lang="stylus">
-.back-to-top-wrapper
-    width: 3.75rem
-    height: 3.75rem
-    position: absolute
-    right: 0
-    top: 0
-    pointer-events: none
-
-.back-to-top-btn
-    color: var(--primary)
-    font-size: 2.25rem
-    font-weight: bold
-    border: none
-    position: fixed
-    bottom: 10rem
-    opacity: 1
-    cursor: pointer
-    transform: translateX(5rem)
-    pointer-events: auto
-    i
-        font-size: 1.75rem
-    &.hide
-        transform: translateX(5rem) scale(0.9)
-        opacity: 0
-        pointer-events: none
-    &:active
-      transform: translateX(5rem) scale(0.9)
-
+<style>
+.back-to-top {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+    pointer-events: none;
+    transition: opacity 240ms var(--ease-precision), transform 240ms var(--ease-precision);
+}
+.back-to-top:global(.is-shown) {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+.back-to-top:active {
+    transform: scale(0.94);
+}
 </style>
 
-<script is:raw is:inline>
-function backToTop() {
-    window.scroll({ top: 0, behavior: 'smooth' });
-}
+<script>
+document.getElementById("back-to-top-btn")?.addEventListener("click", () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+});
 </script>

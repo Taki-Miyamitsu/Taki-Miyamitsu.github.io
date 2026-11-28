@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Layer 2 · Apple Liquid Glass optics
+   Only for navigation / controls / the optical lens — never under body text.
+   --mx / --my are written by rhine-motion.ts on pointermove ([data-sheen]).
+   ========================================================================== */
+
+/* zero-specificity default so utilities like `absolute` / `fixed` still win */
+:where(.liquid-glass, .liquid-glass-pill, .liquid-glass-lens) {
+	position: relative;
+}
+.liquid-glass,
+.liquid-glass-pill,
+.liquid-glass-lens {
+	isolation: isolate;
+	--mx: 50%;
+	--my: -40%;
+	--sheen-o: 0;
+	background: linear-gradient(135deg, var(--glass-bg-elevated), var(--glass-bg));
+	-webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.04);
+	backdrop-filter: blur(22px) saturate(185%) brightness(1.04);
+	border: 1px solid var(--glass-border-outer);
+	box-shadow:
+		inset 0 1px 0.5px var(--glass-specular-top),
+		inset 0 -1px 0.5px var(--glass-specular-bottom),
+		inset 1px 0 0 rgba(255, 255, 255, 0.22),
+		var(--glass-shadow);
+}
+:root.dark .liquid-glass,
+:root.dark .liquid-glass-pill,
+:root.dark .liquid-glass-lens {
+	-webkit-backdrop-filter: blur(22px) saturate(185%) contrast(1.06);
+	backdrop-filter: blur(22px) saturate(185%) contrast(1.06);
+	box-shadow:
+		inset 0 1px 0.5px var(--glass-specular-top),
+		inset 0 -1px 0.5px var(--glass-specular-bottom),
+		inset 1px 0 0 rgba(255, 255, 255, 0.06),
+		var(--glass-shadow);
+}
+
+/* pointer-tracking specular sheen */
+.liquid-glass::after,
+.liquid-glass-pill::after,
+.liquid-glass-lens::after,
+.rl-sheen::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	z-index: -1;
+	background: radial-gradient(240px circle at var(--mx) var(--my), var(--glass-sheen), transparent 70%);
+	opacity: calc(var(--sheen-o) * var(--glass-sheen-max));
+	transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rl-sheen {
+	--mx: 50%;
+	--my: -40%;
+	--sheen-o: 0;
+	isolation: isolate;
+}
+
+/* ---- menus nested inside the dock ----
+   A backdrop-filter element inside another one only samples its parent's backdrop,
+   so nested dropdowns can't blur the page: give them a near-opaque glass instead. */
+.liquid-glass.liquid-glass--menu {
+	background: linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(246, 247, 249, 0.94));
+}
+:root.dark .liquid-glass.liquid-glass--menu {
+	background: linear-gradient(135deg, rgba(30, 37, 48, 0.97), rgba(22, 27, 36, 0.95));
+}
+
+/* ---- pills: filter bar, floating buttons, sliding indicator ---- */
+.liquid-glass-pill {
+	border-radius: 9999px;
+}
+.glass-indicator {
+	position: absolute;
+	top: 3px;
+	bottom: 3px;
+	left: 0;
+	border-radius: 9999px;
+	transform-origin: left center;
+	transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms;
+	background: linear-gradient(180deg, var(--glass-bg-elevated), var(--glass-bg));
+	border: 1px solid var(--glass-border-outer);
+	box-shadow:
+		inset 0 1px 0.5px var(--glass-specular-top),
+		inset 0 -1px 0.5px var(--glass-specular-bottom),
+		0 4px 12px rgba(15, 23, 42, 0.10);
+	pointer-events: none;
+	z-index: 0;
+}
+:root.dark .glass-indicator {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+	box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.28), 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- the Telemetry lens: dashboard frame + clear glass cavity ---- */
+.liquid-glass-lens {
+	border-radius: 6px;
+}
+.lens-scale {
+	position: absolute;
+	inset: 6px;
+	pointer-events: none;
+	--t: var(--rule-strong);
+	background:
+		linear-gradient(var(--t), var(--t)) top left / 14px 1px,
+		linear-gradient(var(--t), var(--t)) top left / 1px 14px,
+		linear-gradient(var(--t), var(--t)) top right / 14px 1px,
+		linear-gradient(var(--t), var(--t)) top right / 1px 14px,
+		linear-gradient(var(--t), var(--t)) bottom left / 14px 1px,
+		linear-gradient(var(--t), var(--t)) bottom left / 1px 14px,
+		linear-gradient(var(--t), var(--t)) bottom right / 14px 1px,
+		linear-gradient(var(--t), var(--t)) bottom right / 1px 14px,
+		repeating-linear-gradient(to right, var(--t) 0 1px, transparent 1px 12px) top center / 40% 4px;
+	background-repeat: no-repeat;
+}
+/* decorative refraction ring: the SVG displacement filter touches only this empty element */
+.lens-rim {
+	position: absolute;
+	inset: -1px;
+	border-radius: inherit;
+	border: 1px solid var(--glass-border);
+	pointer-events: none;
+}
+@media (min-width: 1024px) and (hover: hover) {
+	.lens-rim {
+		filter: url(#lens-refraction);
+	}
+}
+
+/* ---- fallbacks ---- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.liquid-glass,
+	.liquid-glass-pill,
+	.liquid-glass-lens {
+		background: var(--surface-card-solid);
+		border: 1px solid var(--rule-strong);
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	.liquid-glass,
+	.liquid-glass-pill,
+	.liquid-glass-lens,
+	:root.dark .liquid-glass,
+	:root.dark .liquid-glass-pill,
+	:root.dark .liquid-glass-lens {
+		background: var(--surface-card-solid);
+		border: 1px solid var(--rule-strong);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+	.liquid-glass::after,
+	.liquid-glass-pill::after,
+	.liquid-glass-lens::after,
+	.rl-sheen::after {
+		display: none;
+	}
+	.lens-rim {
+		filter: none !important;
+	}
+}

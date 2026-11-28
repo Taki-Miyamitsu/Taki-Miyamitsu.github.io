@@ -5,6 +5,9 @@ description: "大语言模型课程（2026 年 1 月完成）的一组 PyTorch �
 type: project
 category: 项目复盘
 tags: [PyTorch, LLM, Transformer]
+featured: true
+code: "PRJ-02"
+venue: "PyTorch · Transformer"
 ---
 
 这是我在大语言模型课程中完成的一组编程作业，于 2026 年 1 月完成。作业要求在 PyTorch 中**不依赖现成模型库**，逐个实现大语言模型的核心模块，最后拼成一个完整的 decoder-only Transformer。

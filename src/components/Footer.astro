@@ -1,18 +1,17 @@
 ---
-import { profileConfig } from "../config";
+import { homeConfig, profileConfig } from "../config";
 import { url } from "../utils/url-utils";
 
 const currentYear = new Date().getFullYear();
 ---
-
-<div class="transition border-t border-[var(--rule)] mt-10 mb-12 pt-6 px-6 flex flex-wrap items-center justify-between gap-4 text-sm text-[var(--ink-muted)]">
+<footer class="mt-14 mb-10 pt-5 border-t border-[var(--rule-strong)] flex flex-wrap items-center justify-between gap-4 text-sm text-[var(--ink-secondary)]">
     <div class="flex items-center gap-3">
-        <span aria-hidden="true" class="font-serif w-7 h-7 inline-flex items-center justify-center border-[1.5px] border-[var(--seal)] text-[var(--seal)] font-black text-sm rounded">川</span>
+        <span class="rl-code">END // {homeConfig.dossierCode}</span>
         <span>&copy; {currentYear} <span lang="ja">{profileConfig.name}</span> · 记录学习，也记录问题如何被一步步解开。</span>
     </div>
-    <div class="font-mono text-xs flex gap-3">
-        <a class="link hover:text-[var(--accent)]" target="_blank" href={url('rss.xml')}>RSS</a>
-        <a class="link hover:text-[var(--accent)]" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a>
-        <span>Built on <a class="link hover:text-[var(--accent)]" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a></span>
-    </div>
-</div>
+    <nav aria-label="站点链接" class="flex items-center gap-1 font-mono text-xs">
+        <a class="inline-flex items-center h-9 px-2 hover:text-[var(--accent-text)] transition-colors" target="_blank" href={url('rss.xml')}>RSS</a>
+        <a class="inline-flex items-center h-9 px-2 hover:text-[var(--accent-text)] transition-colors" target="_blank" href={url('sitemap-index.xml')}>SITEMAP</a>
+        <a class="inline-flex items-center h-9 px-2 hover:text-[var(--accent-text)] transition-colors" target="_blank" rel="noopener" href="https://github.com/saicaca/fuwari">BUILT ON FUWARI</a>
+    </nav>
+</footer>

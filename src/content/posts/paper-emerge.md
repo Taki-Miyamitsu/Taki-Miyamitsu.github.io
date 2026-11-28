@@ -5,6 +5,9 @@ description: "Emerge：自动构造并验证重写规则，判断同一大模型
 type: paper
 category: 论文笔记
 tags: [形式化验证, 大模型, 软件工程]
+code: "REF-04"
+venue: "arXiv:2603.21851"
+cluster: "llm-equivalence"
 ---
 
 | | |
