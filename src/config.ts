@@ -88,17 +88,17 @@ export const homeConfig = {
 	statusYear: "2026",
 	identity: "南京大学 · 计算机科学与技术 × 金融工程 双学位",
 	positioning:
-		"聚焦大模型实现等价性验证、机器学习系统与金融量化建模，致力于将理论模型转化为可验证、可复现的可靠实现。",
+		"机器学习，深度学习，或许什么都不会，但是是正在努力学习的北白川。欢迎你来请我吃饭！",
 	// Three research focuses: chips in the dossier, node clusters in the orbit lens
 	focusAreas: [
 		{ id: "verify", code: "FV", label: "Formal Verification", desc: "大模型等价性验证" },
 		{ id: "systems", code: "LS", label: "LLM & Systems", desc: "PyTorch / C++ 工程" },
-		{ id: "quant", code: "QM", label: "Quant & ML", desc: "随机过程 / 金融建模" },
+		{ id: "quant", code: "QM", label: "Quant & ML", desc: "金融计量学 / 金融经济学" },
 	] satisfies FocusArea[],
 	// Honors and teaching milestones, newest first (shown in the Telemetry Lens)
 	record: [
 		{ year: "2026", title: "ICM/MCM Meritorious Winner", note: "美赛 M 奖", kind: "honor" },
-		{ year: "2026 秋", title: "《程序设计基础》助教", note: "StardewLite 教学框架", kind: "teaching", href: "/posts/stardewlite-framework/" },
+		{ year: "2026 秋", title: "《程序设计基础》助教", note: "StardewLite 大作业设计与 OJ 设计", kind: "teaching", href: "/posts/stardewlite-framework/" },
 		{ year: "2025", title: "APMCM 国际三等奖", note: "亚太地区大学生数学建模竞赛", kind: "honor" },
 	] satisfies RecordItem[],
 	// Third "Selected Works" card: aggregates the paper notes of one cluster
@@ -106,7 +106,7 @@ export const homeConfig = {
 		code: "CLUSTER-01",
 		cluster: "llm-equivalence",
 		title: "大模型实现的等价性验证",
-		desc: "精读专题：如何证明分布式 / 跨框架的大模型实现与参考模型计算等价。",
+		desc: "如何证明分布式 / 跨框架的大模型实现与参考模型计算等价。",
 		tags: ["Formal Verification", "Distributed Training"],
 	},
 	// Skill matrix in the index rail, grouped by domain

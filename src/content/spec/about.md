@@ -1,38 +1,40 @@
-# 关于我
+# About Me
 
-我是<span lang="ja">北白川</span>（Kitashirakawa），目前就读于南京大学计算机科学与技术系，修读**计算机科学与技术、金融工程**双学位。
+I am <span lang="ja">Kitashirakawa</span>, currently a student in the Department of Computer Science and Technology at Nanjing University, pursuing a double degree in **Computer Science and Technology and Financial Engineering**.
 
-我的学习横跨算法、系统、数据与金融建模，希望以扎实的计算机能力理解复杂问题，并把模型转化为可靠、可复现的实现。
+My studies span algorithms, systems, data, and financial modeling. I hope to use solid computer science skills to understand complex problems and turn models into reliable, reproducible implementations.
 
-## 当前方向
+## Current Focus
 
-推免准备中。持续夯实专业基础，积累研究训练与项目实践，为后续的长期学术研究做好准备。
+Preparing for graduate recommendation. I am continuing to strengthen my professional foundations, accumulate research training and project experience, and prepare for long-term academic research. My current research focuses on verifying the equivalence between sequential programs and multi-machine parallel programs.
 
-## 基本信息
+## Basic Information
 
 | | |
 |---|---|
-| 学校 | 南京大学 |
-| 院系 | 计算机科学与技术系 |
-| 学位 | 计算机科学与技术 × 金融工程 |
-| 规划 | 推免准备中 |
+| University | Nanjing University |
+| Department | Department of Computer Science and Technology |
+| Degree | Computer Science and Technology × Financial Engineering |
+| Plan | Preparing for graduate recommendation for SJTU Antai College of Economics and Management or NJU School of Computer Science |
 
-## 荣誉
+## Honors
 
-- **2026** · ICM/MCM（美国大学生数学建模竞赛）**Meritorious Winner**
-- **2025** · APMCM（亚太地区大学生数学建模竞赛）**国际三等奖**
+- **2026** · ICM/MCM (Interdisciplinary Contest in Modeling / Mathematical Contest in Modeling) **Meritorious Winner**
+- **2026** · CUMCM (Contemporary Undergraduate Mathematical Contest in Modeling) **Provincial Second Prize(Jiangsu)**
+- **2025** · APMCM (Asia Pacific Mathematical Contest in Modeling) **International Third Prize**
 
-## 教学
+## Teaching
 
-- **2026 秋** · 南京大学《程序设计基础》助教。设计了课程大作业的示例框架 [StardewLite 星露小谷](/posts/stardewlite-framework/)：一个 C++11 终端农场游戏，提供跨平台终端层与主循环，学生按 `TODO` 补全游戏逻辑。
+- **Fall 2026** · Teaching Assistant for *Fundamentals of Programming* at Nanjing University. Designed the sample framework for the course project [StardewLite 星露小谷](/posts/stardewlite-framework/): a C++11 terminal farming game that provides a cross-platform terminal layer and main loop, with students completing the game logic according to `TODO` markers.
 
-## 技术能力
+## Technical Skills
 
-- **C / C++**：算法实现、数据结构与程序设计训练，关注程序结构、运行效率和基础工程能力。
-- **Python**：数据处理、数值实验与快速验证，把分析思路组织成清晰、可复现的代码流程。
-- **PyTorch**：机器学习模型的搭建、训练和实验，逐步建立从数据到评估的完整实践能力。
-- **Codex Workflow**：将 Codex 用于编程协作、调试和迭代，在理解代码的前提下提高实现与整理效率。
+- **C / C++**: Algorithm implementation, data structures, and programming training, with attention to program structure, runtime efficiency, and basic engineering skills.
+- **Python**: Data processing, numerical experiments, and rapid validation, organizing analytical ideas into clear and reproducible code workflows.
+- **PyTorch**: Building, training, and experimenting with machine learning models, gradually developing complete practical skills from data to evaluation.
+- **Agent Workflow**: Using Codex/Antigravity/Claude Code for programming collaboration, debugging, and iteration, improving implementation and organization efficiency while understanding the code.
 
-## 联系
+## Contact
 
-- GitHub：[@Taki-Miyamitsu](https://github.com/Taki-Miyamitsu)
+- GitHub: [@Taki-Miyamitsu](https://github.com/Taki-Miyamitsu)
+- Email: <yujia.wei@smail.nju.edu.cn> / <beibaichuan19@gmail.com>

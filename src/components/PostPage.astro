@@ -24,7 +24,7 @@ for (const t of ENTRY_TYPE_ORDER) counts[t] = pool.filter((p) => (p.data.type ??
 const hrefs: Record<string, string> = { all: url("/") };
 for (const t of ENTRY_TYPE_ORDER) hrefs[t] = url(`/type/${t}/`);
 
-const title = active === "all" ? "研究日志" : ENTRY_TYPES[active].label;
+const title = active === "all" ? "学习日志" : ENTRY_TYPES[active].label;
 let n = 0;
 ---
 <section id="feed" aria-labelledby="ledger-head" class="scroll-mt-28">
