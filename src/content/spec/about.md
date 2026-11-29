@@ -1,6 +1,6 @@
 # About Me
 
-I am <span lang="ja">Kitashirakawa</span>, currently a student in the Department of Computer Science and Technology at Nanjing University, pursuing a double degree in **Computer Science and Technology and Financial Engineering**.
+I am <span lang="ja">Kitashirakawa</span>, currently a student in the School of Computer Science, Nanjing University, pursuing a double degree in **Computer Science and Technology and Financial Engineering**.
 
 My studies span algorithms, systems, data, and financial modeling. I hope to use solid computer science skills to understand complex problems and turn models into reliable, reproducible implementations.
 
@@ -13,7 +13,7 @@ Preparing for graduate recommendation. I am continuing to strengthen my professi
 | | |
 |---|---|
 | University | Nanjing University |
-| Department | Department of Computer Science and Technology |
+| Department | School of Computer Science |
 | Degree | Computer Science and Technology × Financial Engineering |
 | Plan | Preparing for graduate recommendation for SJTU Antai College of Economics and Management or NJU School of Computer Science |
 
