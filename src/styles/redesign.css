@@ -416,8 +416,9 @@ a.chip:hover {
 .font-name-ja {
 	font-family: "Hiragino Mincho ProN", "Songti SC", "Noto Serif CJK JP", serif;
 }
+/* Latin letters use the site's Space Grotesk; Chinese falls through to the Song serif */
 .essay-body {
-	font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+	font-family: "Space Grotesk", "Songti SC", "STSong", "Noto Serif SC", serif;
 }
 .katex-display-container {
 	overflow-x: auto;
